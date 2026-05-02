@@ -1,0 +1,148 @@
+# soc2-readiness-tracker
+
+[![CI](https://github.com/batuhan-satilmis/soc2-readiness-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/batuhan-satilmis/soc2-readiness-tracker/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![SOC 2](https://img.shields.io/badge/SOC%202-Trust%20Services%20Criteria-blue.svg)](https://www.aicpa-cima.com/resources/article/soc-2-trust-services-criteria)
+
+> A lightweight, file-based SOC 2 readiness tracker for SMBs that want to know **exactly where they stand** before paying $40k/year for Vanta or Drata. Markdown + YAML control inventory; a small Python tool that produces an executive-friendly readiness report.
+
+```
+$ soc2-tracker report --controls controls.yaml --out readiness.md
+SOC 2 readiness summary
+  Implemented: 18/45 (40%)
+  Partial:     12
+  Planned:      9
+  Missing:      6
+
+Highest-impact missing controls:
+  CC6.1   Logical access controls
+  CC7.2   Anomaly detection / monitoring
+  CC8.1   Change-management process
+
+Report written to readiness.md
+```
+
+---
+
+## Why this exists
+
+I run [Forsman Tech](https://forsmantech.com) and have walked SMB clients through SOC 2 readiness more times than I can count. The pattern is always the same:
+
+1. The client asks "what does SOC 2 cost?"
+2. Vanta / Drata / Secureframe is $30–60k/year minimum.
+3. The client doesn't know if they're 20% ready or 80% ready.
+4. So they don't know if the platform fee is worth it.
+
+A small, opinionated tracker fills that gap. It's not an audit replacement; it's a **gap analysis** that produces a report you can hand to leadership.
+
+This tool **doesn't replace a SOC 2 platform** for organizations that need continuous monitoring and an auditor relationship — those platforms earn their fee. It does cover the gap between "we have nothing" and "we know what we need to fix first."
+
+---
+
+## Install
+
+```bash
+pip install -e .
+```
+
+Requires Python 3.11+.
+
+## Quickstart
+
+```bash
+# 1. Copy the starter control inventory
+cp examples/controls.example.yaml controls.yaml
+
+# 2. Edit your status / evidence pointers per control
+vim controls.yaml
+
+# 3. Generate the readiness report
+soc2-tracker report --controls controls.yaml --out readiness.md
+```
+
+## Schema (controls.yaml)
+
+```yaml
+controls:
+  - id: CC1.1
+    category: Control Environment
+    title: Demonstrates commitment to integrity and ethical values
+    status: implemented        # implemented | partial | planned | not_applicable | missing
+    owner: CEO
+    evidence: docs/code-of-conduct.md
+    last_review: 2026-04-15
+    notes: "Code of Conduct signed by all employees during onboarding."
+
+  - id: CC6.1
+    category: Logical & Physical Access
+    title: Logical access controls
+    status: partial
+    owner: VP Eng
+    evidence: docs/iam-controls.md
+    last_review: 2026-03-01
+    notes: "RBAC implemented in app. Need to add Just-In-Time elevation for admins."
+
+  - id: CC6.6
+    category: Logical & Physical Access
+    title: Encryption of data at rest and in transit
+    status: implemented
+    owner: VP Eng
+    evidence: https://github.com/batuhan-satilmis/forsman-crm-showcase/blob/main/SECURITY.md#data-protection
+```
+
+## What gets reported
+
+The Markdown report includes:
+
+- **Executive summary**: counts by status, overall readiness percentage, weighted by control impact.
+- **Top gaps**: missing or partial controls in the highest-impact categories (CC6 logical access, CC7 monitoring, CC8 change management).
+- **Per-category status table**: Trust Services Criteria categories with implementation rate.
+- **Action items**: every missing/partial control as a specific TODO with owner.
+- **Evidence index**: every implemented control with a pointer to the documentation.
+
+Sample output: [`examples/readiness.example.md`](./examples/readiness.example.md).
+
+---
+
+## What's covered
+
+The control catalog ships with all five **Trust Services Criteria categories**:
+
+| Category | Code | Coverage |
+|---|---|---|
+| Common Criteria — Control Environment | CC1.x | Full |
+| Common Criteria — Communication | CC2.x | Full |
+| Common Criteria — Risk Assessment | CC3.x | Full |
+| Common Criteria — Monitoring | CC4.x | Full |
+| Common Criteria — Control Activities | CC5.x | Full |
+| Common Criteria — Logical Access | CC6.x | Full |
+| Common Criteria — System Operations | CC7.x | Full |
+| Common Criteria — Change Management | CC8.x | Full |
+| Common Criteria — Risk Mitigation | CC9.x | Full |
+| Availability | A1.x | Optional category |
+| Confidentiality | C1.x | Optional category |
+| Processing Integrity | PI1.x | Optional category |
+| Privacy | P1–P8 | Optional category |
+
+Most SOC 2 reports cover **Common Criteria + Availability + Confidentiality**. Privacy is opt-in and overlaps GDPR / CCPA scope.
+
+---
+
+## Status
+
+This repo is in early development. The control catalog and Markdown rendering are working; the auto-evidence-collector module (pull last-commit dates from linked GitHub repos, etc.) is on the roadmap.
+
+See [ROADMAP.md](./ROADMAP.md).
+
+---
+
+## Companion repos
+
+- 🛡️ [forsman-crm-showcase](https://github.com/batuhan-satilmis/forsman-crm-showcase) — Real-world example of SOC 2 controls in production code.
+- 🔍 [security-audit-toolkit](https://github.com/batuhan-satilmis/security-audit-toolkit) — Generates evidence for CC6.x logical-access controls.
+- 🚨 [incident-response-playbook](https://github.com/batuhan-satilmis/incident-response-playbook) — Maps to CC7.3 incident-response controls.
+
+## License
+
+MIT

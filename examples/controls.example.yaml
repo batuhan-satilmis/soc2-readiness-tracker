@@ -1,0 +1,190 @@
+# Example SOC 2 control inventory.
+# Status: implemented | partial | planned | not_applicable | missing
+#
+# Categories follow Trust Services Criteria (TSC):
+#   CC1 Control Environment, CC2 Communication, CC3 Risk Assessment,
+#   CC4 Monitoring, CC5 Control Activities, CC6 Logical Access,
+#   CC7 System Operations, CC8 Change Management, CC9 Risk Mitigation,
+#   A1 Availability, C1 Confidentiality, PI1 Processing Integrity, P1-P8 Privacy
+
+controls:
+  # --- CC1 — Control Environment ---
+  - id: CC1.1
+    category: Control Environment
+    title: Demonstrates commitment to integrity and ethical values
+    status: implemented
+    owner: CEO
+    evidence: docs/code-of-conduct.md
+    last_review: 2026-04-15
+    notes: Code of Conduct signed during onboarding.
+
+  - id: CC1.2
+    category: Control Environment
+    title: Board independence and oversight
+    status: not_applicable
+    owner: CEO
+    notes: Single-founder LLC; no board.
+
+  # --- CC2 — Communication ---
+  - id: CC2.1
+    category: Communication
+    title: Internal communication of objectives and responsibilities
+    status: partial
+    owner: CEO
+    evidence: docs/team-handbook.md
+    notes: Handbook exists; quarterly all-hands not yet established.
+
+  - id: CC2.2
+    category: Communication
+    title: External communication for service commitments
+    status: implemented
+    owner: CEO
+    evidence: https://forsmantech.com/sla
+    last_review: 2026-03-01
+
+  # --- CC3 — Risk Assessment ---
+  - id: CC3.1
+    category: Risk Assessment
+    title: Identifies and analyzes risks to objectives
+    status: implemented
+    owner: CTO
+    evidence: docs/risk-register.md
+    last_review: 2026-04-01
+    notes: Quarterly risk-register review.
+
+  # --- CC4 — Monitoring ---
+  - id: CC4.1
+    category: Monitoring
+    title: Selects and develops monitoring activities
+    status: partial
+    owner: CTO
+    notes: Application monitoring in place; need documented quarterly review cadence.
+
+  # --- CC6 — Logical Access ---
+  - id: CC6.1
+    category: Logical & Physical Access
+    title: Logical access controls
+    status: implemented
+    owner: CTO
+    evidence: https://github.com/batuhan-satilmis/forsman-crm-showcase/blob/main/SECURITY.md
+    last_review: 2026-04-15
+
+  - id: CC6.2
+    category: Logical & Physical Access
+    title: User access provisioning and deprovisioning
+    status: partial
+    owner: CTO
+    notes: Provisioning automated. Deprovisioning checklist exists; need to add 24h SLA tracking.
+
+  - id: CC6.3
+    category: Logical & Physical Access
+    title: Periodic access reviews
+    status: missing
+    owner: CTO
+    notes: No formal access-review cadence yet. Plan to start quarterly in Q3.
+
+  - id: CC6.6
+    category: Logical & Physical Access
+    title: Encryption of data at rest and in transit
+    status: implemented
+    owner: CTO
+    evidence: https://github.com/batuhan-satilmis/forsman-crm-showcase/blob/main/SECURITY.md#data-protection
+
+  - id: CC6.7
+    category: Logical & Physical Access
+    title: Secure transmission and disposal of data
+    status: implemented
+    owner: CTO
+    evidence: docs/data-disposal-policy.md
+
+  - id: CC6.8
+    category: Logical & Physical Access
+    title: Prevent and detect unauthorized changes to system components
+    status: partial
+    owner: CTO
+    notes: EDR on workstations. Need centralized integrity monitoring on production.
+
+  # --- CC7 — System Operations ---
+  - id: CC7.1
+    category: System Operations
+    title: Detects malicious software and unauthorized changes
+    status: implemented
+    owner: CTO
+    evidence: docs/edr-deployment.md
+
+  - id: CC7.2
+    category: System Operations
+    title: Anomaly detection and monitoring
+    status: partial
+    owner: CTO
+    notes: App-level alerting exists. Cloud-config drift alerting is on roadmap.
+
+  - id: CC7.3
+    category: System Operations
+    title: Incident response process
+    status: implemented
+    owner: CTO
+    evidence: https://github.com/batuhan-satilmis/incident-response-playbook
+    last_review: 2026-04-30
+
+  - id: CC7.4
+    category: System Operations
+    title: Recovery from incidents
+    status: implemented
+    owner: CTO
+    evidence: docs/dr-procedures.md
+
+  # --- CC8 — Change Management ---
+  - id: CC8.1
+    category: Change Management
+    title: Authorize, design, develop, configure, document, test, approve and implement changes
+    status: partial
+    owner: CTO
+    notes: Code review required for all PRs; production changes require additional sign-off.
+           Need to formalize change-record retention.
+
+  # --- CC9 — Risk Mitigation ---
+  - id: CC9.1
+    category: Risk Mitigation
+    title: Identify, select, and develop risk mitigation activities
+    status: implemented
+    owner: CEO
+    evidence: docs/risk-register.md
+
+  - id: CC9.2
+    category: Risk Mitigation
+    title: Assess and manage risks from vendors / business partners
+    status: partial
+    owner: CEO
+    notes: Vendor inventory exists. Need to add annual review cycle.
+
+  # --- A1 — Availability (optional) ---
+  - id: A1.1
+    category: Availability
+    title: Capacity planning
+    status: planned
+    owner: CTO
+    notes: Quarterly capacity review planned starting Q3 2026.
+
+  - id: A1.2
+    category: Availability
+    title: System recoverability
+    status: implemented
+    owner: CTO
+    evidence: docs/dr-procedures.md
+    notes: Nightly snapshots, point-in-time recovery within retention window.
+
+  # --- C1 — Confidentiality (optional) ---
+  - id: C1.1
+    category: Confidentiality
+    title: Identification and protection of confidential information
+    status: implemented
+    owner: CTO
+    evidence: docs/data-classification.md
+
+  - id: C1.2
+    category: Confidentiality
+    title: Disposal of confidential information
+    status: implemented
+    owner: CTO
+    evidence: docs/data-disposal-policy.md
