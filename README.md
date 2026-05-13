@@ -3,7 +3,7 @@
 [![CI](https://github.com/batuhan-satilmis/soc2-readiness-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/batuhan-satilmis/soc2-readiness-tracker/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![SOC 2](https://img.shields.io/badge/SOC%202-Trust%20Services%20Criteria-blue.svg)](https://www.aicpa-cima.com/resources/article/soc-2-trust-services-criteria)
+[![SOC 2](https://img.shields.io/badge/SOC%202-Trust%20Services%20Criteria-blue.svg)](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
 
 > A lightweight, file-based SOC 2 readiness tracker for SMBs that want to know **exactly where they stand** before paying $40k/year for Vanta or Drata. Markdown + YAML control inventory; a small Python tool that produces an executive-friendly readiness report.
 
