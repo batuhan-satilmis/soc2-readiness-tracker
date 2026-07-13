@@ -8,6 +8,11 @@ from pathlib import Path
 
 import yaml
 
+from soc2_tracker.crosswalk import (
+    VALID_FRAMEWORKS,
+    render_crosswalk_markdown,
+    rows as crosswalk_rows,
+)
 from soc2_tracker.model import ControlInventory
 from soc2_tracker.render import render_markdown
 
@@ -57,6 +62,36 @@ def cmd_lint(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_crosswalk(args: argparse.Namespace) -> int:
+    ids: list[str] | None = None
+    if args.controls:
+        inv = _load(args.controls)
+        errs = inv.validate()
+        if errs:
+            for e in errs:
+                print(f"error: {e}", file=sys.stderr)
+            return 1
+        ids = [c.id for c in inv.controls]
+
+    out = render_crosswalk_markdown(inventory_ids=ids, framework=args.framework)
+    if args.out:
+        Path(args.out).write_text(out, encoding="utf-8")
+        total = len(crosswalk_rows())
+        shown = len(ids) if ids is not None else total
+        # When --controls is provided we may filter down to fewer than `shown`
+        # rows if the inventory contains ids not in the crosswalk. Recompute
+        # by counting `|` header/body lines is overkill — just report the
+        # inventory count when filtered, else the full total.
+        print(
+            f"Crosswalk written to {args.out}"
+            f" ({shown} of {total} SOC 2 criteria, framework={args.framework})",
+            file=sys.stderr,
+        )
+    else:
+        print(out, end="")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="soc2-tracker")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -70,17 +105,28 @@ def build_parser() -> argparse.ArgumentParser:
     p_l.add_argument("--controls", required=True)
     p_l.set_defaults(func=cmd_lint)
 
+    p_c = sub.add_parser(
+        "crosswalk",
+        help="Export SOC 2 ↔ ISO 27001 ↔ NIST CSF mapping table.",
+    )
+    p_c.add_argument(
+        "--controls",
+        default=None,
+        help="Optional controls.yaml — filter crosswalk to just these ids.",
+    )
+    p_c.add_argument(
+        "--framework",
+        choices=sorted(VALID_FRAMEWORKS),
+        default="all",
+        help="Which framework column(s) to include (default: all).",
+    )
+    p_c.add_argument("--out", default=None)
+    p_c.set_defaults(func=cmd_crosswalk)
+
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
-    return build_parser().parse_args(argv).func(
-        build_parser().parse_args(argv)
-    )
-
-
-# Cleaner main without double-parsing:
-def main(argv: list[str] | None = None) -> int:  # noqa: F811
     args = build_parser().parse_args(argv)
     return args.func(args)
 

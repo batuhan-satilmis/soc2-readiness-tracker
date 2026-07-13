@@ -59,6 +59,9 @@ vim controls.yaml
 
 # 3. Generate the readiness report
 soc2-tracker report --controls controls.yaml --out readiness.md
+
+# 4. (Optional) Export a SOC 2 ↔ ISO 27001 ↔ NIST CSF crosswalk
+soc2-tracker crosswalk --controls controls.yaml --out crosswalk.md
 ```
 
 ## Schema (controls.yaml)
@@ -102,6 +105,33 @@ The Markdown report includes:
 - **Evidence index**: every implemented control with a pointer to the documentation.
 
 Sample output: [`examples/readiness.example.md`](./examples/readiness.example.md).
+
+---
+
+## Cross-framework mapping (crosswalk)
+
+Many orgs pursuing SOC 2 also need to speak ISO 27001 or NIST CSF to a
+different stakeholder (an EU customer for ISO, a US federal contract for
+CSF). The `crosswalk` subcommand renders a side-by-side mapping table so a
+control implemented once can be claimed against all three frameworks where
+the mapping holds.
+
+```bash
+# Full mapping across all 3 frameworks (47 SOC 2 criteria)
+soc2-tracker crosswalk --out crosswalk.md
+
+# Just the criteria present in your inventory
+soc2-tracker crosswalk --controls controls.yaml --out crosswalk.md
+
+# Only one framework column (drops NIST CSF)
+soc2-tracker crosswalk --framework iso27001 --out crosswalk.md
+```
+
+The mapping is hand-curated from AICPA TSP Section 100, ISO/IEC 27001:2022
+Annex A, and NIST CSF 2.0. Where a SOC 2 criterion has no clean equivalent
+(e.g. CC3.3 fraud considerations don't map directly to any ISO Annex A
+control), the cell is left blank rather than stretched. Sample output:
+[`examples/crosswalk.example.md`](./examples/crosswalk.example.md).
 
 ---
 
