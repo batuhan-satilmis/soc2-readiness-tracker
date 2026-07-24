@@ -15,6 +15,11 @@ from soc2_tracker.crosswalk import (
 )
 from soc2_tracker.model import ControlInventory
 from soc2_tracker.render import render_markdown
+from soc2_tracker.staleness import (
+    DEFAULT_MAX_AGE_DAYS,
+    render_staleness_markdown,
+    stale_controls,
+)
 
 
 def _load(path: str) -> ControlInventory:
@@ -92,6 +97,29 @@ def cmd_crosswalk(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_stale(args: argparse.Namespace) -> int:
+    inv = _load(args.controls)
+    errs = inv.validate()
+    if errs:
+        for e in errs:
+            print(f"error: {e}", file=sys.stderr)
+        return 2
+
+    entries = stale_controls(inv, max_age_days=args.max_age_days)
+    out = render_staleness_markdown(entries, max_age_days=args.max_age_days)
+    if args.out:
+        Path(args.out).write_text(out, encoding="utf-8")
+        print(
+            f"Freshness report written to {args.out} "
+            f"({len(entries)} flagged, threshold={args.max_age_days}d)",
+            file=sys.stderr,
+        )
+    else:
+        print(out, end="")
+    # Non-zero exit when any control is flagged — CI-friendly.
+    return 1 if entries else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="soc2-tracker")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -122,6 +150,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_c.add_argument("--out", default=None)
     p_c.set_defaults(func=cmd_crosswalk)
+
+    p_s = sub.add_parser(
+        "stale",
+        help="Flag implemented/partial controls whose evidence is older than N days.",
+    )
+    p_s.add_argument("--controls", required=True)
+    p_s.add_argument(
+        "--max-age-days",
+        type=int,
+        default=DEFAULT_MAX_AGE_DAYS,
+        help=f"Freshness threshold in days (default: {DEFAULT_MAX_AGE_DAYS}).",
+    )
+    p_s.add_argument("--out", default=None)
+    p_s.set_defaults(func=cmd_stale)
 
     return p
 

@@ -62,6 +62,11 @@ soc2-tracker report --controls controls.yaml --out readiness.md
 
 # 4. (Optional) Export a SOC 2 ↔ ISO 27001 ↔ NIST CSF crosswalk
 soc2-tracker crosswalk --controls controls.yaml --out crosswalk.md
+
+# 5. (Optional) Flag stale evidence — implemented controls whose last_review is
+#    older than the freshness threshold (default 180 days). Exits non-zero when
+#    any control is flagged, so it can gate a CI check.
+soc2-tracker stale --controls controls.yaml --out staleness.md
 ```
 
 ## Schema (controls.yaml)
@@ -132,6 +137,38 @@ Annex A, and NIST CSF 2.0. Where a SOC 2 criterion has no clean equivalent
 (e.g. CC3.3 fraud considerations don't map directly to any ISO Annex A
 control), the cell is left blank rather than stretched. Sample output:
 [`examples/crosswalk.example.md`](./examples/crosswalk.example.md).
+
+---
+
+## Evidence freshness (`stale`)
+
+SOC 2 Type II is an *observation window* — an implemented control with a
+`last_review` from 500 days ago is an audit finding, not a control. The
+`stale` subcommand flags every implemented or partial control whose
+`last_review` is older than a configurable threshold (default 180 days),
+plus any implemented/partial control with **no** review date at all.
+
+```bash
+# Fails (exit 1) if any implemented/partial control is stale.
+soc2-tracker stale --controls controls.yaml
+
+# Tighter cadence — quarterly access-review posture.
+soc2-tracker stale --controls controls.yaml --max-age-days 90
+
+# Write the report to a file for the readiness pack.
+soc2-tracker stale --controls controls.yaml --out staleness.md
+```
+
+Rationale for excluding `planned`, `missing`, and `not_applicable` controls
+from the freshness check: those represent gaps or scoping decisions, not
+stale evidence, and are already covered by the readiness report's top-gaps
+section. Status `not_applicable` in particular must be an explicit choice —
+you cannot use it to silence a stale finding.
+
+The non-zero exit code makes `stale` drop-in for a CI check: run it on
+every merge to `main` and the pipeline turns red the moment a control
+review lapses. Sample output:
+[`examples/staleness.example.md`](./examples/staleness.example.md).
 
 ---
 
