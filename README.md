@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![SOC 2](https://img.shields.io/badge/SOC%202-Trust%20Services%20Criteria-blue.svg)](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
 
-> A lightweight, file-based SOC 2 readiness tracker for SMBs that want to know **exactly where they stand** before paying $40k/year for Vanta or Drata. Markdown + YAML control inventory; a small Python tool that produces an executive-friendly readiness report.
+> A lightweight, file-based SOC 2 readiness tracker for SMBs that want to know **exactly where they stand** before committing to a compliance automation platform. Markdown + YAML control inventory; a small Python tool that produces an executive-friendly readiness report.
 
 ```
 $ soc2-tracker report --controls controls.yaml --out readiness.md
@@ -27,12 +27,12 @@ Report written to readiness.md
 
 ## Why this exists
 
-I run [Forsman Tech](https://forsmantech.com) and have walked SMB clients through SOC 2 readiness more times than I can count. The pattern is always the same:
+Small companies that get asked for a SOC 2 report tend to hit the same wall:
 
-1. The client asks "what does SOC 2 cost?"
-2. Vanta / Drata / Secureframe is $30–60k/year minimum.
-3. The client doesn't know if they're 20% ready or 80% ready.
-4. So they don't know if the platform fee is worth it.
+1. Someone asks "what does SOC 2 cost?"
+2. A compliance automation platform (Vanta, Drata, Secureframe) is a significant annual commitment.
+3. Nobody knows whether the company is 20% ready or 80% ready.
+4. So nobody knows whether the platform fee is worth it yet.
 
 A small, opinionated tracker fills that gap. It's not an audit replacement; it's a **gap analysis** that produces a report you can hand to leadership.
 
@@ -206,7 +206,7 @@ See [ROADMAP.md](./ROADMAP.md).
 
 ## Companion repos
 
-- 🛡️ [forsman-crm-showcase](https://github.com/batuhan-satilmis/forsman-crm-showcase) — Real-world example of SOC 2 controls in production code.
+- 🛡️ [forsman-crm-showcase](https://github.com/batuhan-satilmis/forsman-crm-showcase) — A worked example of security controls in a multi-tenant SaaS that is in closed beta.
 - 🔍 [security-audit-toolkit](https://github.com/batuhan-satilmis/security-audit-toolkit) — Generates evidence for CC6.x logical-access controls.
 - 🚨 [incident-response-playbook](https://github.com/batuhan-satilmis/incident-response-playbook) — Maps to CC7.3 incident-response controls.
 

@@ -12,7 +12,7 @@
 ## Next
 
 - [ ] **Auto-evidence collector**: pull last-commit dates from linked GitHub repos, last-review dates from linked Notion pages, cert expiry from cloud-provider APIs.
-- [ ] **HTML output** in addition to Markdown — for clients who prefer a printable PDF.
+- [ ] **HTML output** in addition to Markdown — for readers who prefer a printable PDF.
 - [ ] **Drift detector**: compare today's report against a prior snapshot; surface controls that *regressed* in status (implemented → partial, partial → missing). Complements `stale`, which catches evidence age but not status changes.
 
 ## Later
